@@ -1,1 +1,6 @@
-Generated from docs/ in the repository.
+# Starlet
+
+GameCube and Wii compatibility layer for Linux ARM handhelds. For building it and using it
+in a port, see the [README](https://github.com/Producdevity/starlet#readme).
+
+- [Aurora integration](Aurora-integration): Starlet as the renderer of an Aurora GLES port
