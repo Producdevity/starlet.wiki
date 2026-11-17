@@ -1,2 +1,8 @@
 - [Home](Home)
+- [GX model](GX-model)
+- [GLES renderer](GLES-renderer)
+- [OS and GX FIFO](OS-and-GX-FIFO)
+- [SDK services](SDK-services)
+- [Host services](Host-services)
+- [Discs and memory cards](Discs-and-memory-cards)
 - [Aurora integration](Aurora-integration)
