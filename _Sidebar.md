@@ -6,3 +6,4 @@
 - [Host services](Host-services)
 - [Discs and memory cards](Discs-and-memory-cards)
 - [Aurora integration](Aurora-integration)
+- [Replay traces](Replay-traces)

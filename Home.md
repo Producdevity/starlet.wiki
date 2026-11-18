@@ -10,3 +10,4 @@ in a port, see the [README](https://github.com/Producdevity/starlet#readme).
 - [Host services](Host-services): SDL audio, controllers and quit
 - [Discs and memory cards](Discs-and-memory-cards): disc images, first-launch setup and memory cards
 - [Aurora integration](Aurora-integration): Starlet as the renderer of an Aurora GLES port
+- [Replay traces](Replay-traces): recorded GX traces, the replay suite and its references
