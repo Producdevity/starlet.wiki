@@ -252,6 +252,20 @@ The pixel engine's interrupts are raised on the GPU thread in command order: BP 
 token. A draw the renderer refuses (it throws) is reported once per message and skipped: the console's GPU would
 draw something and the stream after it stays valid. `gpu_failure()` names the first command stream failure.
 
+A command the decoder refuses (garbage in a display list the game freed and reused, for one) is reported and the
+decoder recovers (`Decoder::recover`): the registers keep their values, as the console's GPU keeps them whatever it
+reads, since the game never sends again the state it believes the GPU holds. A failed display list ends there and
+the stream goes on after its call. A failure with no command boundary after it drops the rest of its submission;
+the draw-done write that ends a `GXSetDrawDone` submission still runs, so the game waiting for it goes on. A failed
+call on the GPU thread (a peek outside the EFB) is reported and leaves the stream alone.
+
+`GXWaitDrawDone` returns once the GPU has passed the newest `GXSetDrawDone`. The SDK's flag rises at any draw-done
+interrupt; on the console the GPU reaches a draw done long before the game sets the next one, so the flag means
+its own. JFWDisplay sets one without waiting after its display copy and waits for another at the end of the frame,
+and the GPU thread can fall frames behind the game (GL stalls): an older draw done would end that wait, the game
+would run frames ahead of the GPU, and free and reuse memory the GPU had yet to read (The Wind Waker's actors at a
+stage change). Each draw-done interrupt still calls the game's callback.
+
 A token whose callback read the EFB carries an EFB snapshot taken as it executed; it and later interrupts are
 raised once that snapshot is read back, and the guest releases it. Other tokens carry no snapshot. See below.
 
@@ -271,7 +285,11 @@ done, tokens, peeks that read the EFB and DMA over resident copies still wait fo
 ## EFB peeks
 
 `GXPeekARGB` and `GXPeekZ` read the EFB at their point in the command stream: top-left origin, D24 depth, colour
-as `0xAARRGGBB`. By default (`GpuSetup::sync_reads` off) the game does not wait for the GPU there:
+as `0xAARRGGBB`. Their x and y keep ten bits each, as the SDK packs them into the EFB address. All 528 rows are
+EFB memory: rows below a shorter frame read the strip target (`GLES-renderer.md`), live, as snapshots cover only the
+frame. The Wind Waker's sun, lantern and firefly tests peek down to row 526. What the console returns past x 639
+or row 527 is unverified: such a peek is reported and reads 0. By default (`GpuSetup::sync_reads` off) the game
+does not wait for the GPU there:
 
 - Peeks with no command between them form a group. Groups are numbered in the order they occur in a frame;
   `VIFlush` ends a frame.
