@@ -6,4 +6,6 @@
 - [Host services](Host-services)
 - [Discs and memory cards](Discs-and-memory-cards)
 - [Aurora integration](Aurora-integration)
+- [DSP microcode](DSP-microcode)
+- [DSP replay](DSP-replay)
 - [Replay traces](Replay-traces)
