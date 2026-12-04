@@ -124,8 +124,8 @@ reference; behaviour is not verified against hardware.
 - Dolphin assigns the previous S bus to the main buses in stereo and surround mode, which discards
   the main buses' depop ramps. Starlet adds it and keeps them.
 - The SRC coefficient tables (`coefSelect` 0-2 for 8, 12 and 16 kHz, 128 phases of 4 taps) are
-  computed on first use with the windowed-sinc formula of Dolphin's free DSP ROM
-  (`docs/DSP/free_dsp_rom/generate_coefs.py`). The console's ROM tables differ slightly.
+  those of Dolphin's free DSP ROM (`starlet::dsp::coef_rom`). The console's ROM tables differ
+  slightly.
 
 ### Not modelled
 
@@ -164,6 +164,10 @@ Always on (`starlet/ax/diagnostics.hpp`). Every line goes to stderr with the pre
   clips per run; the `exit` reason always writes `audio-clip-exit.*`. `request_audio_clip` does the
   same on a worker thread; a request while one runs is dropped.
 - `AXQuit` then `AXInit` between scenes keeps the clip window and the directory.
+- They are their own library, `starlet::ax_diagnostics`. A port that runs the game's AX on the
+  AX microcode model (`starlet::dsp`) feeds them from its DSP host through
+  `starlet/ax/diagnostics_feed.hpp`. The DSP's output shows clamping only as samples at full
+  scale, and it has no past-end count.
 
 ## DVD
 
