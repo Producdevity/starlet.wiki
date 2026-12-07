@@ -13,11 +13,12 @@ It has the bridge (`starlet_backend/`) and one Aurora patch per tree.
 |---|---|---|
 | encounter/aurora `5794daa` (upstream, WebGPU) | `aurora-hooks-upstream.patch` | RmlUi, drawn by Starlet |
 | encounter/aurora `5179721` (upstream, older) | `aurora-hooks-upstream-5179721.patch` | RmlUi, drawn by Starlet |
+| encounter/aurora `3227d76` (upstream, Dusklight's pin) | `aurora-hooks-upstream-3227d76.patch` | RmlUi, drawn by Starlet; ImGui runs but draws nothing |
 | bmdhacks/aurora `3fbacee` (OpenGL ES fork, Dusklight) | `aurora-hooks-gles-fork.patch` | RmlUi and ImGui keep working |
 
 Other upstream revisions need the patch applied by hand; the changes are listed below.
 
-The bridge detects the tree from `GXAurora.h`. `aurora_commands.hpp` has every command id and
+The bridge detects the tree from its headers. `aurora_commands.hpp` has every command id and
 payload size and `static_assert`s the ids against the header, so a renumbered command fails the
 build. A stream command the bridge does not know stops decoding for the run.
 
@@ -80,6 +81,8 @@ frame-start clear colour reaches the screen.
 
 Under Starlet the port has no ImGui and no texture replacement. Code that calls ImGui, including
 code in RmlUi screens, must check `ImGui::GetCurrentContext()` first.
+On `3227d76` the ImGui context exists and gets input and frames, so game code that reads it needs
+no check; its windows are not drawn. `aurora_get_available_backends()` lists only OpenGL ES there.
 
 ### RmlUi under Starlet
 
@@ -132,6 +135,9 @@ extern "C" void aurora_starlet_note_write(const void* pointer, unsigned size);
 void DCStoreRange(void* addr, u32 nBytes) { aurora_starlet_note_write(addr, nBytes); }
 // Same for DCFlushRange, DCFlushRangeNoSync, DCInvalidateRange, DCStoreRangeNoSync.
 ```
+
+Aurora `3227d76` defines these functions itself (`lib/dolphin/os/OSCache.cpp`); its patch reports the
+writes there, so the game needs no change.
 
 Where PC code replaced a console EFB path, branch on `AuroraConsoleEfb()` and take the console path
 when it is true. Under Starlet:
@@ -256,10 +262,12 @@ Other GPUs and other Aurora games are untested.
   ownership boundaries clear it and Starlet diagnoses only its own GL calls.
 - Aurora subcommands. `aurora_commands.hpp` follows the tree it is built against. The fork
   (`bmdhacks/aurora 3fbacee`) uses `0x38` for `REQUEST_DEPTH_SNAPSHOT` (no payload). Upstream
-  `5179721` has none of `0x38`, `0x3b` and `0x52`; `5794daa` has `0x38` as `SET_TEX_IMG_PTR`
+  `5179721` has none of `0x38`, `0x3b` and `0x52`; `3227d76` has `0x38` as `REQUEST_DEPTH_SNAPSHOT`;
+  `5794daa` has `0x38` as `SET_TEX_IMG_PTR`
   (u8 map, u64 pointer), `0x3b` and `0x52`. Each optional command compiles in when `GXAurora.h`
   defines its macro. `STARLET_AURORA_UPSTREAM` selects the host glue (the fork owns its GL
-  context through its render worker; upstream trees do not). The bridge's own subcommand carries a
+  context through its render worker; upstream trees do not). It is set when `gl/gl_core.hpp`, the
+  fork's GL device, is missing. The bridge's own subcommand carries a
   display-list pointer, a u32 size and the list's u64 write stamp; the next size bytes of the FIFO
   are that copy.
 - Addresses. Starlet's decoder works in 32-bit GX addresses. The game's MEM1 arena maps linearly
