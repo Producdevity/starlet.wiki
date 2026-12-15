@@ -49,7 +49,7 @@ A draw with per-vertex matrix indices leaves its last enabled vertex's indices a
 
 ### TLUT loads
 
-- The BP 0x64 source is bits 0-20 in 32-byte units; the console ignores bits 21-23, which SDKs can leave set from stale register contents.
+- The BP 0x64 source is bits 0-20 in 32-byte units; a GameCube ignores bits 21-23, which SDKs can leave set from stale register contents. With `Limits::wii` the source is all 24 bits, so palettes in MEM2 load.
 - Palette offsets are relative to TMEM `0x80000`.
 - A load creates immutable blocks and advances generations even if the address and BP command repeat within a frame. Generations cover 512-byte blocks conservatively. A texture cache key must include its palette range generation and format; no cache may treat an unloaded palette range as valid.
 - State copies preserve prior palette contents.
@@ -244,7 +244,7 @@ A change preserves the 24 physical color bits while reinterpreting three 8-bit o
 
 `plan_texture_copy` turns the BP texture-copy registers into a `TextureCopy`. `TextureCopyBackend` writes canonical tiled texture bytes into a 32-byte-aligned span the port validated, or keeps the copy GPU-resident under the span's token.
 
-- Admitted: RGB8/RGBA6 EFB color or high-byte D24 depth, non-AA, progressive; unity size or 2x2 box reduction. Color outputs: RGB565, RGB5A3, RGBA8, A8, R8/G8/B8 and video-range I8 luminance. Other depth formats fail.
+- Admitted: RGB8/RGBA6 EFB color or high-byte D24 depth, non-AA, progressive; unity size or 2x2 box reduction. Color outputs: RGB565, RGB5A3, RGBA8, A8, R8/G8/B8, R4 and video-range I4/I8 luminance. Other depth formats fail.
 - The SDK selects the Z24 pixel format just for a depth copy, so a port decoding the GX stream may plan depth copies while PE control holds Z24; color copies under Z24 are refused.
 - The copy uses its configured rectangle and tile-row stride, independently of the raster scissor. Source rectangles and clear masks keep their original EFB dimensions; only destination storage uses reduced dimensions.
 - A rectangle reaching past the frame's right or bottom edge (or past the strip rows below it) is cut to them, as Dolphin does, and the destination keeps only the rows the cut rectangle covers. Pikmin 2's split-screen shadows (ShadowCylinder2 passes its bottom-right corner as the size) rely on it. What hardware reads past the EFB is unverified.
