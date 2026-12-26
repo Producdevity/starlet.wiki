@@ -206,7 +206,8 @@ Draw done (BP 0x45) and tokens (BP 0x47/0x48) raise their interrupts on the GPU 
 
 - A 59.94 Hz retrace latches the frame buffer registers and calls the presenter, which queues presentation behind the
   commands written so far. A presenter must not block.
-- A display copy ends the frame for draw-sync snapshots, `VIFlush` for peek groups.
+- A display copy ends the frame for draw-sync snapshots, `VIFlush` for peek groups. A game that does not call `VIFlush` once
+  per picture calls `end_picture()` instead. JUTVideo, for example, flushes at every retrace.
 - `GpuSetup::frame_ahead` or `STARLET_GX_FRAME_AHEAD=1` lets the renderer queue a second frame before the first completes. The GL
   thread waits less, and the picture is one frame later. Off by default.
 
@@ -223,6 +224,8 @@ By default (`GpuSetup::sync_reads` off) the game does not wait for the GPU, and 
 - These read their own frame and wait: a group that is new, a fifth group in a frame, and every group after `note_efb_poke`.
 - A snapshot covers the pixels its group read last time plus 32 pixels on each side. A peek outside it goes through the GPU
   thread.
+- Snapshots also answer depth peeks below the frame, once a first one there has waited and until something draws or clears there.
+  Color peeks there always wait.
 
 Draw-sync callbacks work the same way, by token value and its order in the frame. The first callback for a token reads the
 live EFB. After that every token with that value takes a snapshot for the next frame. When the previous frame has none, the
